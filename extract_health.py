@@ -122,10 +122,10 @@ def main():
     handles, writers = {}, {}
     names = list(RECORD_TYPES.values())
     for n in names:
-        handles[n] = open(os.path.join(out_dir, f"{n}.csv"), "w", newline="")
+        handles[n] = open(os.path.join(out_dir, f"{n}.csv"), "w", newline="", encoding="utf-8")
         writers[n] = csv.writer(handles[n])
         writers[n].writerow(RECORD_FIELDS)
-    handles["workouts"] = open(os.path.join(out_dir, "workouts_raw.csv"), "w", newline="")
+    handles["workouts"] = open(os.path.join(out_dir, "workouts_raw.csv"), "w", newline="", encoding="utf-8")
     writers["workouts"] = csv.writer(handles["workouts"])
     writers["workouts"].writerow(WORKOUT_FIELDS + ["statistics"])
 

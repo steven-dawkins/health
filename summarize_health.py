@@ -306,7 +306,7 @@ def main():
     cov.to_csv(os.path.join(out_dir, "data_coverage.csv"), index=False)
 
     report = make_report(runs, weekly, daily, monthly, cov)
-    with open(os.path.join(out_dir, "report.txt"), "w") as f:
+    with open(os.path.join(out_dir, "report.txt"), "w", encoding="utf-8") as f:
         f.write(report + "\n")
     print(report)
     print(f"\nFiles written to {os.path.abspath(out_dir)}")
