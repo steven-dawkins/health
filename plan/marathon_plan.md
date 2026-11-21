@@ -9,7 +9,7 @@
 - Marathon 18 Oct 2026: 3:35:36. Held ~5:00/km to km 30, faded to 5:52 by km 42. Leg durability failed (power -12%, stride -15%), not heart rate.
 - 5k fitness ~21:15 (parkrun, Mar 2026), which projects to ~3:20-3:25 on paper. The gap between that and 3:35 is durability, so the plan builds speed *and* fatigue resistance.
 - Recent peak 95 km/week. Last data week was 25 km (post-race), so weeks 1-4 rebuild.
-- Baselines for the recovery rule: resting HR ~47 bpm, HRV ~55-58 ms.
+- Baselines for the recovery rule: resting HR ~47 bpm, sleeping HRV ~62 ms (awake ~50 ms).
 
 ## Decision gates (this is how the goal time gets chosen)
 
@@ -146,7 +146,7 @@ Form demos for each exercise above, found on YouTube. The Video column in the Se
 
 ## Safeguards
 
-- If resting HR is 4+ bpm above ~47 for 3 days, or 7-day HRV is below ~50 ms, replace that week's Tuesday or Thursday session with easy running.
+- If resting HR is 4+ bpm above ~47 for 3 days, or 7-day sleeping HRV is below ~55 ms, replace that week's Tuesday or Thursday session with easy running.
 - Never add more than ~10% to the previous full week, except rebounding after a down week.
 - Down weeks (4, 8, 12, 16) are not optional. Skip a hard session before skipping a down week.
 - Any niggle lasting more than 3 days: cut quality first, then the long run.

@@ -367,7 +367,10 @@ function renderKpis() {
   const rh = lastNonNull(D, "rhr28"), rh0 = lastNonNull(D, "rhr28", asOf - 90 * DAY);
   if (rh) { const [d, g] = trend("rhr28", rh.rhr28, rh0 && rh0.rhr28, 1, false, "bpm"); tile("Resting heart rate (28-day)", rh.rhr28.toFixed(1), "bpm", d, g, sparkline(sample("rhr7", 12)), "rhr"); }
   const hv = lastNonNull(D, "hrv28"), hv0 = lastNonNull(D, "hrv28", asOf - 90 * DAY);
-  if (hv) { const [d, g] = trend("hrv28", hv.hrv28, hv0 && hv0.hrv28, 1, true, "ms"); tile("HRV (28-day)", hv.hrv28.toFixed(1), "ms", d, g, sparkline(sample("hrv7", 12)), "hrv"); }
+  const hs = lastNonNull(D, "hrvs28"), hs0 = lastNonNull(D, "hrvs28", asOf - 90 * DAY);
+  if (hs) { const [d, g] = trend("hrvs28", hs.hrvs28, hs0 && hs0.hrvs28, 1, true, "ms"); tile("Sleeping HRV (28-day)", hs.hrvs28.toFixed(1), "ms", d, g, sparkline(sample("hrvs7", 12)), "hrv"); }
+  const ha = lastNonNull(D, "hrva28"), ha0 = lastNonNull(D, "hrva28", asOf - 90 * DAY);
+  if (ha) { const [d, g] = trend("hrva28", ha.hrva28, ha0 && ha0.hrva28, 1, true, "ms"); tile("Awake HRV (28-day)", ha.hrva28.toFixed(1), "ms", d, g, sparkline(sample("hrva7", 12)), "hrva"); }
   const V = DATA.vo2; if (V.length) { const v = V[V.length - 1], p = V.filter(x => T(x.d) <= T(v.d) - 85 * DAY).pop(); const dd = p ? v.v - p.v : null;
     tile("VO2 max (Apple estimate)", v.v.toFixed(1), "", dd == null ? "" : (dd >= 0 ? "▲ +" : "▼ ") + Math.abs(dd).toFixed(1) + " vs 3 months ago", dd != null && dd > 0.05, sparkline(V.slice(-12).map(x => x.v)), "vo2"); }
   const W = DATA.weekly.filter(w => T(w.d) <= asOf), l8 = W.slice(-8), p8 = W.slice(-16, -8), avg = a => a.reduce((s, w) => s + (w.km || 0), 0) / (a.length || 1);
@@ -402,9 +405,9 @@ function renderAll() {
   chart(document.getElementById("c-rhr"), { title: "Resting heart rate", subtitle: latest("rhr7", "bpm") + ". Lower is better.", xDomain: dx, maxGap: gap, yFmt: v => v, valFmt: v => v.toFixed(1) + " bpm",
     series: [line("rhr28", "--ink-3", "28-day average", false), line("rhr7", "--s1", "7-day average")],
     tableCols: ["Date", "7-day avg (bpm)", "28-day avg (bpm)"], tableRows: weeklySample(["rhr7", "rhr28"]) });
-  chart(document.getElementById("c-hrv"), { title: "Heart rate variability (SDNN)", subtitle: latest("hrv7", "ms") + ". Higher usually means better recovered.", xDomain: dx, maxGap: gap, yFmt: v => v, valFmt: v => v.toFixed(1) + " ms",
-    series: [line("hrv28", "--ink-3", "28-day average", false), line("hrv7", "--s1", "7-day average")],
-    tableCols: ["Date", "7-day avg (ms)", "28-day avg (ms)"], tableRows: weeklySample(["hrv7", "hrv28"]) });
+  chart(document.getElementById("c-hrv"), { title: "Heart rate variability (SDNN): sleeping and awake", subtitle: "Latest 7-day average: sleeping " + (lastNonNull(DATA.daily, "hrvs7") || {hrvs7: NaN}).hrvs7.toFixed(1) + " ms, awake " + (lastNonNull(DATA.daily, "hrva7") || {hrva7: NaN}).hrva7.toFixed(1) + " ms. Sleeping is the steadier recovery signal; awake readings are sparse and vary with activity.", xDomain: dx, maxGap: gap, yFmt: v => v, valFmt: v => v.toFixed(1) + " ms",
+    series: [line("hrvs28", "--ink-3", "Sleeping, 28-day average", false), line("hrvs7", "--s1", "Sleeping, 7-day average"), line("hrva7", "--s2", "Awake, 7-day average")],
+    tableCols: ["Date", "Sleeping 7-day (ms)", "Sleeping 28-day (ms)", "Awake 7-day (ms)", "Awake 28-day (ms)"], tableRows: weeklySample(["hrvs7", "hrvs28", "hrva7", "hrva28"]) });
 
   const V = DATA.vo2.filter(v => inR(T(v.d)));
   chart(document.getElementById("c-vo2"), { title: "VO2 max", subtitle: "Monthly average of Apple Watch estimates (mL/min/kg).", xDomain: [x0, asOf], yFmt: v => v, valFmt: v => v.toFixed(1), tipDate: t => { const d = new Date(t); return MON[d.getUTCMonth()] + " " + d.getUTCFullYear(); },
@@ -551,7 +554,8 @@ function monthlySpec(title, subtitle, pts, fmt, labels, colName, seriesName) {
 }
 function longSpec(key) {
   if (key === "rhr") return monthlySpec("Resting heart rate: long-term", "Monthly average of the 7-day average. Lower is better.", monthlyMean(DATA.daily, "rhr7"), v => v.toFixed(1) + " bpm", ["Lowest month", "Highest month"], "Resting HR (bpm)", "Monthly average");
-  if (key === "hrv") return monthlySpec("Heart rate variability: long-term", "Monthly average of the 7-day average (SDNN). Higher usually means better recovered.", monthlyMean(DATA.daily, "hrv7"), v => v.toFixed(1) + " ms", ["Lowest month", "Highest month"], "HRV (ms)", "Monthly average");
+  if (key === "hrva") return monthlySpec("Awake heart rate variability: long-term", "Monthly average of the 7-day average (SDNN) from readings taken while awake. Sparse and activity-dependent.", monthlyMean(DATA.daily, "hrva7"), v => v.toFixed(1) + " ms", ["Lowest month", "Highest month"], "Awake HRV (ms)", "Monthly average");
+  if (key === "hrv") return monthlySpec("Sleeping heart rate variability: long-term", "Monthly average of the 7-day average (SDNN) from readings taken during sleep. Higher usually means better recovered.", monthlyMean(DATA.daily, "hrvs7"), v => v.toFixed(1) + " ms", ["Lowest month", "Highest month"], "Sleeping HRV (ms)", "Monthly average");
   if (key === "vo2") return monthlySpec("VO2 max: long-term", "Monthly average of Apple Watch estimates (mL/min/kg). Read the direction, not the exact value.", DATA.vo2.map(v => ({ t: T(v.d), y: v.v })), v => v.toFixed(1), ["Lowest month", "Highest month"], "VO2 max", "Monthly average");
   if (key === "dist") {
     const first = DATA.weekly.findIndex(w => w.km > 0), W = DATA.weekly.slice(Math.max(0, first)).filter(w => w.km != null), pts = W.map(w => ({ t: T(w.d), y: w.km, x: w.runs + " runs \u00B7 long run " + (w.long != null ? w.long + " km" : "-") }));

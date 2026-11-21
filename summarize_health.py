@@ -134,6 +134,29 @@ def build_daily_recovery(data_dir):
         parts["resting_hr"] = rhr.groupby(rhr["startDate"].dt.normalize())["value"].mean()
     if len(hrv):
         parts["hrv_ms"] = hrv.groupby(hrv["startDate"].dt.normalize())["value"].mean()
+        if len(sleep):
+            # Split HRV by whether the sample falls inside a sleep period (asleep intervals
+            # merged across gaps under 60 min). Sleeping HRV is dated by the wake-up day.
+            iv = sleep[sleep["value"].isin(ASLEEP)].sort_values("startDate")
+            periods, cs, ce = [], None, None
+            for a, b in zip(iv["startDate"], iv["endDate"]):
+                if cs is None:
+                    cs, ce = a, b
+                elif a - ce <= pd.Timedelta(minutes=60):
+                    ce = max(ce, b)
+                else:
+                    periods.append((cs, ce))
+                    cs, ce = a, b
+            if cs is not None:
+                periods.append((cs, ce))
+            starts = pd.DatetimeIndex([p[0] for p in periods])
+            ends = pd.DatetimeIndex([p[1] for p in periods])
+            idx = starts.searchsorted(hrv["startDate"], side="right") - 1
+            inside = (idx >= 0) & (hrv["startDate"].values < ends.values[idx.clip(0)])
+            wake = pd.Series(ends.values[idx.clip(0)], index=hrv.index).dt.normalize()
+            hrv = hrv.assign(asleep=inside, day=hrv["startDate"].dt.normalize().where(~inside, wake))
+            parts["hrv_sleep_ms"] = hrv[hrv.asleep].groupby("day")["value"].mean()
+            parts["hrv_awake_ms"] = hrv[~hrv.asleep].groupby("day")["value"].mean()
     if len(sleep):
         s = sleep[sleep["value"].isin(ASLEEP)].copy()
         s["night"] = s["endDate"].dt.normalize()  # night is dated by the morning you woke
@@ -153,7 +176,7 @@ def build_daily_recovery(data_dir):
         parts["sleep_hours"] = pd.Series(hours)
     df = pd.DataFrame(parts).sort_index()
     df = df.asfreq("D")
-    for c in ("resting_hr", "hrv_ms", "sleep_hours"):
+    for c in ("resting_hr", "hrv_ms", "hrv_sleep_ms", "hrv_awake_ms", "sleep_hours"):
         if c in df:
             df[f"{c}_7d"] = df[c].rolling(7, min_periods=3).mean()
             df[f"{c}_28d"] = df[c].rolling(28, min_periods=10).mean()

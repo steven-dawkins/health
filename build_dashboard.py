@@ -12,7 +12,7 @@ PRIVACY - what is deliberately NOT published:
   * GPS routes, heart-rate samples, workout start times (dates only)
   * Workout source / device names, parkrun venue names and URLs
   * Body weight, steps, energy, sleep stages, any raw Apple Health records
-Published: the full training plan document, weekly run totals (from 2015, incl. Strava-only runs), daily 7/28-day averages of resting HR, HRV and sleep,
+Published: the full training plan document, weekly run totals (from 2015, incl. Strava-only runs), daily 7/28-day averages of resting HR, HRV (all, asleep, awake) and sleep,
 monthly VO2 max, per-run date/distance/pace/avg HR (last 12 months), parkrun
 date/time/position, race results, and the training plan.
 """
@@ -138,7 +138,9 @@ def main():
         "weekly": [{"d": w.week_start.date().isoformat(), "km": r(w.km, 1), "runs": int(w.runs),
                     "long": r(w.long_run_km, 1)} for w in weekly.itertuples()],
         "daily": [{"d": x.date.date().isoformat(), "rhr7": r(x.resting_hr_7d, 1), "rhr28": r(x.resting_hr_28d, 1),
-                   "hrv7": r(x.hrv_ms_7d, 1), "hrv28": r(x.hrv_ms_28d, 1), "sleep7": r(x.sleep_hours_7d, 2)}
+                   "hrv7": r(x.hrv_ms_7d, 1), "hrv28": r(x.hrv_ms_28d, 1),
+                   "hrvs7": r(x.hrv_sleep_ms_7d, 1), "hrvs28": r(x.hrv_sleep_ms_28d, 1),
+                   "hrva7": r(x.hrv_awake_ms_7d, 1), "hrva28": r(x.hrv_awake_ms_28d, 1), "sleep7": r(x.sleep_hours_7d, 2)}
                   for x in daily.itertuples()],
         "vo2": [{"d": m.month.date().isoformat(), "v": r(m.vo2max, 1)} for m in monthly.itertuples() if pd.notna(m.vo2max)],
         "parkruns": [{"d": p.date.date().isoformat(), "sec": int(p.time_seconds), "t": p.time, "pos": int(p.position)}
