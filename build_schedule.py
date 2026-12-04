@@ -141,6 +141,9 @@ def build_week(week):
         phase, days = FIXED[week]
         rows = {i: days.get(i, ("REST", 0)) for i in range(7)}
         total = sum(v[1] for v in rows.values())
+        if week == 21:  # hand-laid weeks skip fuel() below; add it to the long run
+            desc, km = rows[6]
+            rows[6] = (desc + "." + fuel(week, km), km)
         return phase, rows, total
     phase, total, (ldesc, lkm), (tdesc, tkm), (bdesc, bkm) = W[week]
     wed, fri, sat = fill(week, total, lkm, tkm, bkm)

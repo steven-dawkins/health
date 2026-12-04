@@ -109,7 +109,7 @@ Rest 90-120 s between sets. In Strength-power, rest 2-3 min on the heavy sets so
 
 - Move to the next phase column on the week shown, not before. Within a phase, add one rep, slow the lowering or add a little backpack weight only when every set of the last session finished with the planned reps in reserve.
 - Foundation is deliberately easy: it lets the calves, Achilles and hips adapt to weekly loading after the post-race low mileage. Expect no soreness beyond mild.
-- Down weeks (4, 8, 12, 16): drop one set from each exercise and keep the weights. Weeks 12, 20, 21 and 24 have one session only (Wed), and week 25 none.
+- Down weeks (4, 8, 16): drop one set from each exercise and keep the weights. Week 12 is also a down week, but its light session is already reduced, so do the Maintain sets as written. Weeks 12, 20, 21 and 24 have one session only (Wed), and week 25 none.
 - Taper (weeks 23-24): halve the sets, keep the weights, no bounce work. Last strength session is Wed 21 Apr (week 24); nothing in race week, so no new soreness.
 - Gates (Sat 30 Jan, Sun 28 Mar): no heavy session in the 3 days before. Week 12's single session is light (the Maintain column) so the 5k is on fresh legs.
 - Learn each exercise at Foundation load for the first week before adding weight. Film one set of split squats and step-ups from the side to check the knee tracks over the toes and the pelvis stays level.
